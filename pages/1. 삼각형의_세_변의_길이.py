@@ -31,16 +31,27 @@ if st.button("삼각형 그리기"):
         points = np.array([[0, 0], [c, 0], [x, y]])
         
         fig, ax = plt.subplots()
-        ax.plot(points[:,0], points[:,1], 'b-', linewidth=2)
+        ax.plot(points[:,0], points[:,1], 'k-', linewidth=2)  # 테두리를 검은색으로 그리기
         ax.fill(points[:,0], points[:,1], 'lightblue', alpha=0.5)
         
-        # 변의 길이 표시
-        # AB (변 c): (c/2, -0.1)
-        ax.text(c/2, -0.1, f'{c}', ha='center', va='top', fontsize=12)
-        # AC (변 a): (x/2, y/2)
-        ax.text(x/2, y/2, f'{a}', ha='center', va='center', fontsize=12)
-        # BC (변 b): ((c+x)/2, y/2)
-        ax.text((c+x)/2, y/2, f'{b}', ha='center', va='center', fontsize=12)
+        # 변의 길이 표시 (점선)
+        # AB (변 c)
+        ax.plot([0, c], [0, 0], 'k--', linewidth=2)
+        ax.text(c/2, -0.2, f'{c:.2f}', ha='center', va='top', fontsize=12)
+
+        # AC (변 a)
+        ax.plot([0, x], [0, y], 'k-', linewidth=2)  # 실선으로 변경
+        a_mid = np.array([x/2, y/2])
+        a_dir = np.array([-y, x])
+        a_dir = a_dir / np.linalg.norm(a_dir) * 0.25
+        ax.text(a_mid[0] + a_dir[0], a_mid[1] + a_dir[1], f'{a:.2f}', ha='center', va='center', fontsize=12)
+
+        # BC (변 b)
+        ax.plot([c, x], [0, y], 'k--', linewidth=2)
+        b_mid = np.array([(c + x)/2, y/2])
+        b_dir = np.array([y, c - x])
+        b_dir = b_dir / np.linalg.norm(b_dir) * 0.25
+        ax.text(b_mid[0] + b_dir[0], b_mid[1] + b_dir[1], f'{b:.2f}', ha='center', va='center', fontsize=12)
         
         ax.axis('equal')
         ax.set_xlim(-0.5, c + 0.5)
