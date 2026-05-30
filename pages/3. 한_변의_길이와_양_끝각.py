@@ -35,6 +35,7 @@ if st.button("삼각형 그리기"):
         ax.plot([cx, 0], [cy, 0], 'k-', linewidth=2)  # CA: b (B 대변 실선)
 
         # 변 길이 텍스트: 각 변 중간, 외부 방향으로 이동
+        centroid = points.mean(axis=0)
         # AB (c)
         ab_mid = np.array([c/2, 0.0])
         ab_normal = np.array([0.0, -1.0])  # 아래쪽
@@ -44,33 +45,37 @@ if st.button("삼각형 그리기"):
         bc_mid = np.array([(c + cx)/2, cy/2])
         bc_vec = np.array([cx-c, cy-0])
         bc_normal = np.array([-bc_vec[1], bc_vec[0]])
+        if np.dot(bc_normal, centroid - bc_mid) > 0:
+            bc_normal = -bc_normal
         bc_normal = bc_normal / np.linalg.norm(bc_normal)
-        ax.text(bc_mid[0] + bc_normal[0]*0.2, bc_mid[1] + bc_normal[1]*0.2, f'{a:.2f}', ha='center', va='center', fontsize=12)
+        ax.text(bc_mid[0] + bc_normal[0]*0.28, bc_mid[1] + bc_normal[1]*0.28, f'{a:.2f}', ha='center', va='center', fontsize=12)
 
         # CA (b)
         ca_mid = np.array([cx/2, cy/2])
         ca_vec = np.array([0-cx, 0-cy])
         ca_normal = np.array([-ca_vec[1], ca_vec[0]])
+        if np.dot(ca_normal, centroid - ca_mid) > 0:
+            ca_normal = -ca_normal
         ca_normal = ca_normal / np.linalg.norm(ca_normal)
-        ax.text(ca_mid[0] + ca_normal[0]*0.2, ca_mid[1] + ca_normal[1]*0.2, f'{b:.2f}', ha='center', va='center', fontsize=12)
+        ax.text(ca_mid[0] + ca_normal[0]*0.28, ca_mid[1] + ca_normal[1]*0.28, f'{b:.2f}', ha='center', va='center', fontsize=12)
 
         # 각도 텍스트 (꼭짓점 바깥으로)
         outside_offset = 0.12
-        ax.text(-outside_offset, -outside_offset, f'{A_deg:.1f}°', ha='right', va='top', fontsize=12)  # A
-        ax.text(c + outside_offset, -outside_offset, f'{B_deg:.1f}°', ha='left', va='top', fontsize=12)  # B
+        ax.text(-outside_offset, -outside_offset, f'{A_deg:.1f}°', ha='right', va='top', fontsize=10)  # A
+        ax.text(c + outside_offset, -outside_offset, f'{B_deg:.1f}°', ha='left', va='top', fontsize=10)  # B
         # C는 삼각형 외부로 반대 방향
         c_out_dir = np.array([cx - c/2, cy - 0.0])
         c_out_dir = c_out_dir / np.linalg.norm(c_out_dir) * outside_offset
-        ax.text(cx + c_out_dir[0], cy + c_out_dir[1], f'{np.degrees(C):.1f}°', ha='left', va='bottom', fontsize=12)  # C
+        ax.text(cx + c_out_dir[0], cy + c_out_dir[1], f'{np.degrees(C):.1f}°', ha='left', va='bottom', fontsize=10)  # C
 
         # 각도 표시용 원호(arc)
-        arc_r = min(c, b, 0.5)
+        arc_r = min(c, b, 0.5) * 0.4
 
         def draw_arc(center, start_deg, end_deg):
             ang = np.linspace(np.radians(start_deg), np.radians(end_deg), 40)
             x = center[0] + arc_r * np.cos(ang)
             y = center[1] + arc_r * np.sin(ang)
-            ax.plot(x, y, color='k', lw=1.5)
+            ax.plot(x, y, color='k', lw=1.0)
 
         if abs(A_deg - 90) > 0.5:
             draw_arc((0, 0), 0, A_deg)
@@ -84,13 +89,13 @@ if st.button("삼각형 그리기"):
 
 
         # 직각 표시
-        def draw_right_angle(center, v1, v2, size=0.15):
+        def draw_right_angle(center, v1, v2, size=0.12):
             u1 = v1 / np.linalg.norm(v1)
             u2 = v2 / np.linalg.norm(v2)
             p1 = center + u1 * size
             p2 = p1 + u2 * size
             p3 = center + u2 * size
-            ax.plot([p1[0], p2[0], p3[0]], [p1[1], p2[1], p3[1]], color='k', lw=1.5)
+            ax.plot([p1[0], p2[0], p3[0]], [p1[1], p2[1], p3[1]], color='k', lw=1.0)
 
         if abs(A_deg - 90) < 0.5:
             draw_right_angle(np.array([0.0, 0.0]), np.array([c, 0.0]), np.array([cx, cy]))
